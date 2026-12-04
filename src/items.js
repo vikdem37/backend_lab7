@@ -114,8 +114,15 @@ async function createItem(req, res) {
   res.status(201).location(`/items/${row.id}`).json(toItem(row, req));
 }
 
+// GET /items
+async function listItems(req, res) {
+    const rows = await db.any('SELECT * FROM items ORDER BY id');
+    res.json(rows.map((row) => toItem(row, req)));
+}  
+
 export const itemsRouter = express.Router();
 
 itemsRouter.route('/items')
   .post(parseRegistrationForm, createItem)
-  .all(methodNotAllowed('POST'));
+  .get(listItems)
+  .all(methodNotAllowed('GET, HEAD, POST'));
