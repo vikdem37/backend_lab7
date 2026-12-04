@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Реєстрація речі</title>
+</head>
+<body>
+  <h1>Реєстрація речі</h1>
+  <form action="/items" method="post" enctype="multipart/form-data">
+    <p>
+      <label for="name">Назва (обов'язково)</label><br>
+      <input id="name" name="name" type="text" maxlength="100" required>
+    </p>
+    <p>
+      <label for="description">Опис</label><br>
+      <textarea id="description" name="description" rows="4" cols="40" maxlength="1000"></textarea>
+    </p>
+    <p>
+      <label for="photo">Фото: JPEG, PNG або WebP до 5 МБ (необов'язково)</label><br>
+      <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+    </p>
+    <button type="submit">Зареєструвати</button>
+  </form>
+
+  <p><a href="/docs">Документація API</a></p>
+</body>
+</html>
