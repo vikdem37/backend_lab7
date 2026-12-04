@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Пошук речі</title>
+</head>
+<body>
+  <h1>Пошук</h1>
+
+  <form action="/search" method="post" enctype="application/x-www-form-urlencoded">
+    <p>
+      <label for="id">Ідентифікатор</label><br>
+      <input id="id" name="id" type="number" min="1" max="2147483647" step="1" required>
+    </p>
+    <p>
+      <label><input name="includePhoto" type="checkbox"> Додати посилання на фото</label>
+    </p>
+    <button type="submit">Знайти</button>
+  </form>
+
+  <p><a href="/forms/registration">Реєстрація речі</a> · <a href="/docs">Документація API</a></p>
+</body>
+</html>

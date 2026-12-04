@@ -28,6 +28,9 @@ export function createApp() {
   // form: registration
   app.route('/forms/registration').get(sendForm('registration.html')).all(methodNotAllowed('GET, HEAD'));
 
+  // form: search
+  app.route('/forms/search').get(sendForm('search.html')).all(methodNotAllowed('GET, HEAD'));
+
   // items
   app.use(itemsRouter);
 
