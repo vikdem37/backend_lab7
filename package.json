@@ -8,7 +8,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint:api": "npx @redocly/cli lint openapi.yml"
   },
   "repository": {
     "type": "git",
