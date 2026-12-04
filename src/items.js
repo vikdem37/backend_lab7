@@ -227,7 +227,16 @@ async function replacePhoto(req, res) {
       res.status(201).location(`/items/${id}/photo`); // in with the new
     }
     res.json(toItem(result.row, req));
-}  
+}
+
+// DELETE /items/{id}
+async function deleteItem(req, res) {
+    const id = parseId(req.params.id);
+    const row = await db.oneOrNone('DELETE FROM items WHERE id = $1 RETURNING photo_file', [id]);
+    if (!row) throw itemNotFound(id);
+    if (row.photo_file) await removePhoto(row.photo_file);
+    res.status(204).end();
+}
 
 // each parser is scoped to the operation that needs it
 const parseJson = express.json({ limit: '10kb' });
@@ -243,7 +252,8 @@ itemsRouter.route('/items')
 itemsRouter.route('/items/:id')
   .get(getItem)
   .patch(parseJson, updateItem)
-  .all(methodNotAllowed('GET, HEAD, PATCH'));
+  .delete(deleteItem)
+  .all(methodNotAllowed('GET, HEAD, PATCH, DELETE'));
 
 itemsRouter.route('/items/:id/photo')
   .get(getPhoto)
