@@ -1,0 +1,121 @@
+import express from 'express';
+import multer from 'multer';
+import { db } from './db.js';
+import { HttpError, methodNotAllowed } from './errors.js';
+import { MAX_PHOTO_SIZE, detectPhotoType, removePhoto, savePhoto } from './photos.js';
+
+const MAX_NAME_LENGTH = 100;
+const MAX_DESCRIPTION_LENGTH = 1000;
+
+// validation
+
+function requireBodyType(req, types, description) {
+  if (req.is(types) === false) { // false when unexpected body, null when none at all
+    throw new HttpError(415, `Тіло запиту має бути ${description}`);
+  }
+}
+
+function checkFields(body, allowed) {
+  for (const field of Object.keys(body)) {
+    if (!allowed.includes(field)) {
+      throw new HttpError(400, `Поле ${field} не можна передавати: дозволено лише ${allowed.join(', ')}`);
+    }
+  }
+}
+
+function checkName(value) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new HttpError(400, 'Поле name має бути непорожнім рядком');
+  }
+  if (value.trim().length > MAX_NAME_LENGTH) {
+    throw new HttpError(400, `Поле name має містити до ${MAX_NAME_LENGTH} символів`);
+  }
+  return value.trim();
+}
+
+function checkDescription(value) {
+  if (typeof value !== 'string') {
+    throw new HttpError(400, 'Поле description має бути рядком');
+  }
+  if (value.trim().length > MAX_DESCRIPTION_LENGTH) {
+    throw new HttpError(400, `Поле description має містити до ${MAX_DESCRIPTION_LENGTH} символів`);
+  }
+  return value.trim();
+}
+
+function checkPhoto(data) {
+  const type = detectPhotoType(data);
+  if (!type) {
+    throw new HttpError(415, 'Фото має бути зображенням JPEG, PNG або WebP');
+  }
+  return type;
+}
+
+// item
+function toItem(row, req) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    photoUrl: row.photo_file ? `${req.protocol}://${req.get('host')}/items/${row.id}/photo` : null,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+// multipart/form-data
+
+// verify content
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PHOTO_SIZE, fields: 10, fieldSize: 10 * 1024 },
+});
+
+// parse form with photos
+function parseRegistrationForm(req, res, next) {
+  upload.single('photo')(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return next(new HttpError(413, `Фото завелике: дозволено до ${MAX_PHOTO_SIZE / 1024 / 1024} МБ`));
+    }
+    if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      return next(new HttpError(400, 'Форма може містити лише один файл  у полі photo'));
+    }
+    next(new HttpError(400, `Некоректна форма multipart/form-data: ${err.message}`));
+  });
+}
+
+// operations
+
+// POST /items
+async function createItem(req, res) {
+  requireBodyType(req, 'multipart/form-data', 'формою multipart/form-data');
+  const body = req.body ?? {};
+  if (body.photo !== undefined) {
+    throw new HttpError(400, 'Фото треба передавати як файл у полі photo');
+  }
+  checkFields(body, ['name', 'description']);
+  const name = checkName(body.name);
+  const description = body.description === undefined ? '' : checkDescription(body.description);
+  const photoType = req.file ? checkPhoto(req.file.buffer) : null;
+
+  // can't have db pointing to nothin'
+  const photoFile = photoType ? await savePhoto(req.file.buffer, photoType) : null;
+  let row;
+  try {
+    row = await db.one(
+      'INSERT INTO items (name, description, photo_file, photo_type) VALUES ($1, $2, $3, $4) RETURNING *',
+      [name, description, photoFile, photoType],
+    );
+  } catch (err) {
+    if (photoFile) await removePhoto(photoFile);
+    throw err;
+  }
+  res.status(201).location(`/items/${row.id}`).json(toItem(row, req));
+}
+
+export const itemsRouter = express.Router();
+
+itemsRouter.route('/items')
+  .post(parseRegistrationForm, createItem)
+  .all(methodNotAllowed('POST'));

@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
 import express from 'express';
-import { errorHandler, notFound } from './errors.js';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
+import { errorHandler, methodNotAllowed, notFound } from './errors.js';
+import { itemsRouter } from './items.js';
 
 // app
 // Now with middlewares and routes!
@@ -8,7 +12,16 @@ import { errorHandler, notFound } from './errors.js';
 export function createApp() {
   const app = express();
 
-  app.use(notFound); // can't be helped, 404
-  app.use(errorHandler)
+  // build yams
+  const spec = YAML.parse(readFileSync(new URL('../openapi.yml', import.meta.url), 'utf8'));
+  const onlyGet = (req, res, next) =>
+    req.method === 'GET' || req.method === 'HEAD' ? next() : methodNotAllowed('GET, HEAD')(req, res);
+  app.use('/docs', onlyGet, swaggerUi.serve, swaggerUi.setup(spec));
+
+  // items
+  app.use(itemsRouter);
+
+  app.use(notFound);
+  app.use(errorHandler);
   return app;
 }
