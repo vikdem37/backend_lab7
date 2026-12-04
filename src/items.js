@@ -238,9 +238,28 @@ async function deleteItem(req, res) {
     res.status(204).end();
 }
 
+// POST /search, QUERY /search
+async function searchItem(req, res) {
+    requireBodyType(req, 'application/x-www-form-urlencoded', 'формою application/x-www-form-urlencoded');
+    const body = req.body ?? {};
+    checkFields(body, ['id', 'includePhoto']);
+    if (body.id === undefined || body.id === '') {
+      throw new HttpError(400, "Поле id обов'язкове");
+    }
+    if (body.includePhoto !== undefined && body.includePhoto !== 'on') {
+      throw new HttpError(400, 'Поле includePhoto, якщо його передано, має значення on');
+    }
+    const item = toItem(await findItem(parseId(body.id)), req);
+    if (body.includePhoto === undefined) {
+      delete item.photoUrl;
+    }
+    res.json(item);
+}
+
 // each parser is scoped to the operation that needs it
 const parseJson = express.json({ limit: '10kb' });
 const parsePhoto = express.raw({ type: PHOTO_TYPES, limit: MAX_PHOTO_SIZE });
+const parseSearchForm = express.urlencoded({ limit: '10kb' });
 
 export const itemsRouter = express.Router();
 
@@ -259,3 +278,8 @@ itemsRouter.route('/items/:id/photo')
   .get(getPhoto)
   .put(parsePhoto, replacePhoto)
   .all(methodNotAllowed('GET, HEAD, PUT'));
+
+itemsRouter.route('/search')
+  .post(parseSearchForm, searchItem)
+  .query(parseSearchForm, searchItem)
+  .all(methodNotAllowed('POST, QUERY'));
