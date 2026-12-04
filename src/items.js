@@ -3,7 +3,7 @@ import express from 'express';
 import multer from 'multer';
 import { db } from './db.js';
 import { HttpError, methodNotAllowed } from './errors.js';
-import { MAX_PHOTO_SIZE, detectPhotoType, photoPath, removePhoto, savePhoto } from './photos.js';
+import { MAX_PHOTO_SIZE, PHOTO_TYPES, detectPhotoType, photoPath, removePhoto, savePhoto } from './photos.js';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 1000;
@@ -187,10 +187,51 @@ async function updateItem(req, res) {
     );
     if (!row) throw itemNotFound(id);
     res.json(toItem(row, req));
-  }
+}
+
+// PUT /items/{id}/photo
+async function replacePhoto(req, res) {
+    const id = parseId(req.params.id);
+    requireBodyType(req, PHOTO_TYPES, 'зображенням: Content-Type image/jpeg, image/png або image/webp');
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      throw new HttpError(400, 'Тіло запиту порожнє: надішліть файл фото');
+    }
+    const photoType = checkPhoto(req.body);
+  
+    const photoFile = await savePhoto(req.body, photoType);
+    let result;
+    try {
+      // FOR UPDATE handles row locking
+      result = await db.tx(async (t) => {
+        const old = await t.oneOrNone('SELECT photo_file FROM items WHERE id = $1 FOR UPDATE', [id]);
+        if (!old) return null;
+        const row = await t.one(
+          'UPDATE items SET photo_file = $2, photo_type = $3, updated_at = now() WHERE id = $1 RETURNING *',
+          [id, photoFile, photoType],
+        );
+        return { row, oldFile: old.photo_file };
+      });
+    } catch (err) {
+      await removePhoto(photoFile);
+      throw err;
+    }
+    if (!result) {
+      await removePhoto(photoFile);
+      throw itemNotFound(id);
+    }
+  
+    if (result.oldFile) {
+      await removePhoto(result.oldFile); // out with the old
+      res.status(200);
+    } else {
+      res.status(201).location(`/items/${id}/photo`); // in with the new
+    }
+    res.json(toItem(result.row, req));
+}  
 
 // each parser is scoped to the operation that needs it
 const parseJson = express.json({ limit: '10kb' });
+const parsePhoto = express.raw({ type: PHOTO_TYPES, limit: MAX_PHOTO_SIZE });
 
 export const itemsRouter = express.Router();
 
@@ -206,4 +247,5 @@ itemsRouter.route('/items/:id')
 
 itemsRouter.route('/items/:id/photo')
   .get(getPhoto)
-  .all(methodNotAllowed('GET, HEAD'));
+  .put(parsePhoto, replacePhoto)
+  .all(methodNotAllowed('GET, HEAD, PUT'));
