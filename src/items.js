@@ -162,6 +162,36 @@ async function getPhoto(req, res) {
     res.sendFile(photoPath(row.photo_file), { cacheControl: false });
 }
 
+// PATCH /items/{id}
+async function updateItem(req, res) {
+    const id = parseId(req.params.id);
+    requireBodyType(req, 'application/json', 'JSON (Content-Type application/json)');
+    const body = req.body;
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      throw new HttpError(400, "Тіло запиту має бути JSON-об'єктом з полями name та/або description");
+    }
+    checkFields(body, ['name', 'description']);
+    if (body.name === undefined && body.description === undefined) {
+      throw new HttpError(400, 'Передайте хоча б одне з полів: name, description');
+    }
+    const name = body.name === undefined ? null : checkName(body.name);
+    const description = body.description === undefined ? null : checkDescription(body.description);
+  
+    // COALESCE keeps the old value unless new value is provided
+    const row = await db.oneOrNone(
+      `UPDATE items
+          SET name = COALESCE($2, name), description = COALESCE($3, description), updated_at = now()
+        WHERE id = $1
+        RETURNING *`,
+      [id, name, description],
+    );
+    if (!row) throw itemNotFound(id);
+    res.json(toItem(row, req));
+  }
+
+// each parser is scoped to the operation that needs it
+const parseJson = express.json({ limit: '10kb' });
+
 export const itemsRouter = express.Router();
 
 itemsRouter.route('/items')
@@ -171,7 +201,8 @@ itemsRouter.route('/items')
 
 itemsRouter.route('/items/:id')
   .get(getItem)
-  .all(methodNotAllowed('GET, HEAD'));
+  .patch(parseJson, updateItem)
+  .all(methodNotAllowed('GET, HEAD, PATCH'));
 
 itemsRouter.route('/items/:id/photo')
   .get(getPhoto)
