@@ -1,0 +1,1637 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: ЛР7 - сервіс інвентаризації
+meta:
+  id: wrk_eee2848e751343fb9774042ecac4f3b3
+  created: 1796398071176
+  modified: 1796398071176
+  description: ""
+collection:
+  - name: ЛР7 - сервіс інвентаризації
+    meta:
+      id: fld_d3c11232c8904f79a13cc04e2c6c1342
+      created: 1796398071182
+      modified: 1796398911996
+      sortKey: -1796398057002
+      description: "Запити до кожної операції з таблиці API: успішні й помилкові.
+        Working directory у Postman - тека репозиторію (файли test-data/...).
+        Папки 1-9 запускаються по черзі; папка 10 - лише з зупиненою базою."
+    children:
+      - name: 1. POST /items - реєстрація речі
+        meta:
+          id: fld_7a369eeeefde441fb161a3b33ac0a098
+          created: 1796398071187
+          modified: 1796398242185
+          sortKey: -1796398057001
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items"
+            name: 201 - річ з фото
+            meta:
+              id: req_907645cc74c748559192c6195870a3b0
+              created: 1796398071194
+              modified: 1796399271437
+              isPrivate: false
+              description: ""
+              sortKey: -1796398057000
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: name
+                  value: Ноутбук Lenovo ThinkPad E14
+                  disabled: false
+                  type: text
+                - name: description
+                  value: Аудиторія 302
+                  disabled: false
+                  type: text
+                - name: photo
+                  disabled: false
+                  fileName: C:\Users\User\Downloads\backend_lab7\test-data\photo.png
+                  type: file
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: |-
+                insomnia.test('201 Created', () => insomnia.response.to.have.status(201));
+                const item = insomnia.response.json();
+                insomnia.test('Location вказує на нову річ', () => insomnia.expect(insomnia.response.headers.get('Location')).to.eql(`/items/${item.id}`));
+                insomnia.test('photoUrl - посилання на фото', () => insomnia.expect(item.photoUrl).to.match(new RegExp(`/items/${item.id}/photo$`)));
+                insomnia.collectionVariables.set('itemId', item.id);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 201 - річ без фото
+            meta:
+              id: req_c81ef51659484d0eb9468168570926e4
+              created: 1796398071198
+              modified: 1796398071198
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056999
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: name
+                  value: Проєктор Epson
+                  disabled: false
+                  type: text
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: >-
+                insomnia.test('201 Created', () =>
+                insomnia.response.to.have.status(201));
+
+                const item = insomnia.response.json();
+
+                insomnia.test('photoUrl = null, опис порожній', () => {
+                insomnia.expect(item.photoUrl).to.be.null;
+                insomnia.expect(item.description).to.eql(''); });
+
+                insomnia.collectionVariables.set('itemNoPhotoId', item.id);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 400 - без назви
+            meta:
+              id: req_f6cfc64052894b4583890c6d30d85341
+              created: 1796398071204
+              modified: 1796398071204
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056998
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: description
+                  value: Річ без назви
+                  disabled: false
+                  type: text
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: |-
+                insomnia.test('400 Bad Request', () => insomnia.response.to.have.status(400));
+                insomnia.test('Повідомлення згадує «name»', () => insomnia.expect(insomnia.response.json().error).to.include('name'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 400 - поле id задає лише сервер
+            meta:
+              id: req_843740f9054d4d4785b3ff1e768448c5
+              created: 1796398071209
+              modified: 1796398071209
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056997
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: name
+                  value: Стілець
+                  disabled: false
+                  type: text
+                - name: id
+                  value: "5"
+                  disabled: false
+                  type: text
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: |-
+                insomnia.test('400 Bad Request', () => insomnia.response.to.have.status(400));
+                insomnia.test('Повідомлення згадує «id»', () => insomnia.expect(insomnia.response.json().error).to.include('id'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 413 - фото більше за 5 МБ
+            meta:
+              id: req_4cbd99a3f0df401eaf64a47d7c2090e8
+              created: 1796398071215
+              modified: 1796398684472
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056996
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: name
+                  value: Завелике фото
+                  disabled: false
+                  type: text
+                - name: photo
+                  disabled: false
+                  fileName: C:\Users\User\Downloads\backend_lab7\test-data\too-large.jpg
+                  type: file
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: insomnia.test('413 Payload Too Large', () =>
+                insomnia.response.to.have.status(413));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 415 - файл не є зображенням
+            meta:
+              id: req_756a3eabfc204b999442420ccb5ae74b
+              created: 1796398071222
+              modified: 1796398709618
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056995
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: name
+                  value: Не фото
+                  disabled: false
+                  type: text
+                - name: photo
+                  disabled: false
+                  fileName: C:\Users\User\Downloads\backend_lab7\test-data\not-an-image.png
+                  type: file
+            headers:
+              - name: Content-Type
+                value: multipart/form-data
+            scripts:
+              afterResponse: |-
+                insomnia.test('415 Unsupported Media Type', () => insomnia.response.to.have.status(415));
+                insomnia.test('Повідомлення згадує «JPEG, PNG або WebP»', () => insomnia.expect(insomnia.response.json().error).to.include('JPEG, PNG або WebP'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 415 - JSON замість форми
+            meta:
+              id: req_9ccc25c69a184a1d9efd5a8ed0a2ae31
+              created: 1796398071226
+              modified: 1796398071226
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056994
+            method: POST
+            body:
+              mimeType: application/json
+              text: '{"name": "Стілець"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('415 Unsupported Media Type', () =>
+                insomnia.response.to.have.status(415));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items"
+            name: 405 - PUT на колекцію
+            meta:
+              id: req_ea1ab895173546289d4b7c5977413648
+              created: 1796398071231
+              modified: 1796398071231
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056993
+            method: PUT
+            scripts:
+              afterResponse: |-
+                insomnia.test('405 Method Not Allowed', () => insomnia.response.to.have.status(405));
+                insomnia.test('Allow: GET, HEAD, POST', () => insomnia.expect(insomnia.response.headers.get('Allow')).to.eql('GET, HEAD, POST'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 2. GET /items - перелік
+        meta:
+          id: fld_e4dfaed8685a45b2b212ea92f4b89cf3
+          created: 1796398071237
+          modified: 1796398242592
+          sortKey: -1796398056992
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items"
+            name: 200 - усі речі
+            meta:
+              id: req_e5f71290fe7d47acb07a745e925af976
+              created: 1796398071242
+              modified: 1796398071242
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056991
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                const ids = insomnia.response.json().map((item) => item.id);
+                insomnia.test('Перелік містить обидві нові речі', () => insomnia.expect(ids).to.include.members([Number(insomnia.collectionVariables.get('itemId')), Number(insomnia.collectionVariables.get('itemNoPhotoId'))]));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 3. GET /items/{id} - одна річ
+        meta:
+          id: fld_472a69a61add4dc1b9a528a86968a620
+          created: 1796398071247
+          modified: 1796398243617
+          sortKey: -1796398056990
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 200 - річ
+            meta:
+              id: req_5248684f71724404a3bb3b0ebd15fc27
+              created: 1796398071252
+              modified: 1796398071252
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056989
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Та сама річ', () => insomnia.expect(insomnia.response.json().id).to.eql(Number(insomnia.collectionVariables.get('itemId'))));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/abc"
+            name: 400 - id не число
+            meta:
+              id: req_e319f921ba4949a6a9297ca51c94ad04
+              created: 1796398071258
+              modified: 1796398071258
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056988
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/2147483647"
+            name: 404 - речі немає
+            meta:
+              id: req_0849cc5b4b844febba01e291a3e133f3
+              created: 1796398071263
+              modified: 1796398071263
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056987
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 4. GET /items/{id}/photo - фото
+        meta:
+          id: fld_4c32e9c3c74d423798950d97fef74036
+          created: 1796398071268
+          modified: 1796398245152
+          sortKey: -1796398056986
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 200 - фото показується як зображення
+            meta:
+              id: req_e845b4c946d443a68194fa31a95889b1
+              created: 1796398071276
+              modified: 1796398071276
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056985
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Content-Type: image/png', () => insomnia.expect(insomnia.response.headers.get('Content-Type')).to.eql('image/png'));
+                insomnia.test('Content-Disposition: inline', () => insomnia.expect(insomnia.response.headers.get('Content-Disposition')).to.match(/^inline/));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemNoPhotoId}}/photo"
+            name: 404 - фото ще не завантажене
+            meta:
+              id: req_754d0ce001cd48c4bd7fd64247a6724a
+              created: 1796398071281
+              modified: 1796398071281
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056984
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('404 Not Found', () => insomnia.response.to.have.status(404));
+                insomnia.test('Повідомлення згадує «немає фото»', () => insomnia.expect(insomnia.response.json().error).to.include('немає фото'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/2147483647/photo"
+            name: 404 - речі немає
+            meta:
+              id: req_580cfbb307054d938b0fdae6e5341849
+              created: 1796398071287
+              modified: 1796398071287
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056983
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/abc/photo"
+            name: 400 - id не число
+            meta:
+              id: req_dc979043910f4847853e147df9a54d5f
+              created: 1796398071344
+              modified: 1796398071344
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056982
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 5. PATCH /items/{id} - зміна назви та опису
+        meta:
+          id: fld_0377ce02e5a34ca1b28c2233f513f49d
+          created: 1796398071346
+          modified: 1796398249637
+          sortKey: -1796398056981
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 200 - назва й опис
+            meta:
+              id: req_2d48aa8b71f84739b0d27a276976a5c5
+              created: 1796398071351
+              modified: 1796398071351
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056980
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"name": "Ноутбук HP ProBook 450", "description": "Аудиторія 214"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: >-
+                insomnia.test('200 OK', () =>
+                insomnia.response.to.have.status(200));
+
+                const item = insomnia.response.json();
+
+                insomnia.test('Нові назва й опис', () => {
+                insomnia.expect(item.name).to.eql('Ноутбук HP ProBook 450');
+                insomnia.expect(item.description).to.eql('Аудиторія 214'); });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 200 - лише опис
+            meta:
+              id: req_c2994ce7a9d04f2e8c709e4a28006101
+              created: 1796398071353
+              modified: 1796398071353
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056979
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"description": "Передано на кафедру фізики"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: >-
+                insomnia.test('200 OK', () =>
+                insomnia.response.to.have.status(200));
+
+                insomnia.test('Назва не змінилась', () =>
+                insomnia.expect(insomnia.response.json().name).to.eql('Ноутбук
+                HP ProBook 450'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 400 - порожня назва
+            meta:
+              id: req_e466f5dfb2f1414890d8a9bb80afc530
+              created: 1796398071354
+              modified: 1796398071354
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056978
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"name": "   "}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 400 - жодного поля
+            meta:
+              id: req_e4fcd44fb31e47099ce642ae492e11b0
+              created: 1796398071355
+              modified: 1796398071355
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056977
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: "{}"
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 400 - photoUrl задає лише сервер
+            meta:
+              id: req_84b5e7bdba25451bb1acb2efa3653bd0
+              created: 1796398071356
+              modified: 1796398071356
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056976
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"photoUrl": "http://example.com/x.png"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: |-
+                insomnia.test('400 Bad Request', () => insomnia.response.to.have.status(400));
+                insomnia.test('Повідомлення згадує «photoUrl»', () => insomnia.expect(insomnia.response.json().error).to.include('photoUrl'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 400 - некоректний JSON
+            meta:
+              id: req_4d714fc0cde24dcf96bd292f9c412583
+              created: 1796398071357
+              modified: 1796398071357
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056975
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"name": '
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: |-
+                insomnia.test('400 Bad Request', () => insomnia.response.to.have.status(400));
+                insomnia.test('Повідомлення згадує «JSON»', () => insomnia.expect(insomnia.response.json().error).to.include('JSON'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/2147483647"
+            name: 404 - речі немає
+            meta:
+              id: req_d399e3852d9c48fc92530e7b46eeee88
+              created: 1796398071358
+              modified: 1796398071358
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056974
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"name": "Стіл"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 413 - тіло більше за 10 КБ
+            meta:
+              id: req_38c70dfd4201436ab3bd58e1b3bb2e97
+              created: 1796398071359
+              modified: 1796398071359
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056973
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: '{"description": "{{bigText}}"}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              preRequest: insomnia.collectionVariables.set('bigText', 'a'.repeat(11000)); //
+                тіло більше за 10 КБ
+              afterResponse: insomnia.test('413 Payload Too Large', () =>
+                insomnia.response.to.have.status(413));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 415 - форма замість JSON
+            meta:
+              id: req_29cc0499e8434646b2b2592d39d09202
+              created: 1796398071360
+              modified: 1796398071360
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056972
+            method: PATCH
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: name
+                  value: Стіл
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: insomnia.test('415 Unsupported Media Type', () =>
+                insomnia.response.to.have.status(415));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}"
+            name: 405 - PUT на річ
+            meta:
+              id: req_17ff376276544c868993277ef7a6871f
+              created: 1796398071361
+              modified: 1796398071361
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056971
+            method: PUT
+            scripts:
+              afterResponse: |-
+                insomnia.test('405 Method Not Allowed', () => insomnia.response.to.have.status(405));
+                insomnia.test('Allow: GET, HEAD, PATCH, DELETE', () => insomnia.expect(insomnia.response.headers.get('Allow')).to.eql('GET, HEAD, PATCH, DELETE'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 6. PUT /items/{id}/photo - завантаження і заміна фото
+        meta:
+          id: fld_7df62f14e6884fe38d6deb44c67f6509
+          created: 1796398071362
+          modified: 1796398911996
+          sortKey: -1796398056970
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items/{{itemNoPhotoId}}/photo"
+            name: 201 - перше фото речі
+            meta:
+              id: req_c8229b901f1a4f599c24ef8936557f5f
+              created: 1796398071362
+              modified: 1796398768735
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056969
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\photo.jpg
+            headers:
+              - name: Content-Type
+                value: image/jpeg
+            scripts:
+              afterResponse: |-
+                insomnia.test('201 Created', () => insomnia.response.to.have.status(201));
+                insomnia.test('Location вказує на фото', () => insomnia.expect(insomnia.response.headers.get('Location')).to.eql(`/items/${insomnia.collectionVariables.get('itemNoPhotoId')}/photo`));
+                insomnia.test('photoUrl з’явився', () => insomnia.expect(insomnia.response.json().photoUrl).to.be.a('string'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 200 - заміна фото
+            meta:
+              id: req_83329ae7ca8c4284b991c7aa0db9f171
+              created: 1796398071365
+              modified: 1796399293890
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056968
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\photo.webp
+            headers:
+              - name: Content-Type
+                value: image/webp
+            scripts:
+              afterResponse: insomnia.test('200 OK', () =>
+                insomnia.response.to.have.status(200));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 200 - GET фото після заміни
+            meta:
+              id: req_203b0ae9844740fcab2dbee5e668629f
+              created: 1796398071366
+              modified: 1796398071366
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056967
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Тепер image/webp', () => insomnia.expect(insomnia.response.headers.get('Content-Type')).to.eql('image/webp'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 400 - порожнє тіло
+            meta:
+              id: req_2984ef677cd140fdb844c01a9b9f81a5
+              created: 1796398071367
+              modified: 1796398071367
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056966
+            method: PUT
+            headers:
+              - name: Content-Type
+                value: image/png
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/2147483647/photo"
+            name: 404 - речі немає
+            meta:
+              id: req_928019d29ee240f1bde7e50b0259b35e
+              created: 1796398071368
+              modified: 1796398844745
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056965
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\photo.png
+            headers:
+              - name: Content-Type
+                value: image/png
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 413 - фото більше за 5 МБ
+            meta:
+              id: req_3556a91af4054de29777be274c7719b2
+              created: 1796398071369
+              modified: 1796398864942
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056964
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\too-large.jpg
+            headers:
+              - name: Content-Type
+                value: image/jpeg
+            scripts:
+              afterResponse: insomnia.test('413 Payload Too Large', () =>
+                insomnia.response.to.have.status(413));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 415 - непідтримуваний Content-Type
+            meta:
+              id: req_d0bb75b2c8614a1bbaa42af12f20839b
+              created: 1796398071370
+              modified: 1796398907683
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056963
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\photo.png
+            headers:
+              - name: Content-Type
+                value: image/gif
+            scripts:
+              afterResponse: insomnia.test('415 Unsupported Media Type', () =>
+                insomnia.response.to.have.status(415));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 415 - вміст не є зображенням
+            meta:
+              id: req_f180cb0c830b401598c172988fb56979
+              created: 1796398071371
+              modified: 1796398965180
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056962
+            method: PUT
+            body:
+              mimeType: application/octet-stream
+              fileName: C:\Users\User\Downloads\backend_lab7\test-data\not-an-image.png
+            headers:
+              - name: Content-Type
+                value: image/png
+            scripts:
+              afterResponse: |-
+                insomnia.test('415 Unsupported Media Type', () => insomnia.response.to.have.status(415));
+                insomnia.test('Повідомлення згадує «JPEG, PNG або WebP»', () => insomnia.expect(insomnia.response.json().error).to.include('JPEG, PNG або WebP'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemId}}/photo"
+            name: 405 - POST на фото
+            meta:
+              id: req_89e028e49228422c800a31c09838ed8f
+              created: 1796398071372
+              modified: 1796398071372
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056961
+            method: POST
+            scripts:
+              afterResponse: |-
+                insomnia.test('405 Method Not Allowed', () => insomnia.response.to.have.status(405));
+                insomnia.test('Allow: GET, HEAD, PUT', () => insomnia.expect(insomnia.response.headers.get('Allow')).to.eql('GET, HEAD, PUT'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 7. POST і QUERY /search - пошук
+        meta:
+          id: fld_de77411e5a514583bc514b6c1fb05ed5
+          created: 1796398071373
+          modified: 1796398258955
+          sortKey: -1796398056960
+          description: ""
+        children:
+          - url: "{{baseUrl}}/search"
+            name: 200 - з посиланням на фото
+            meta:
+              id: req_4673e45f14ab45538d7559a17d7b8853
+              created: 1796398071374
+              modified: 1796398071374
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056959
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "{{itemId}}"
+                  disabled: false
+                - name: includePhoto
+                  value: on
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Є photoUrl', () => insomnia.expect(insomnia.response.json()).to.have.property('photoUrl'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 200 - без посилання на фото
+            meta:
+              id: req_1ce4631a6eaa4f399e2cb46208415343
+              created: 1796398071375
+              modified: 1796398071375
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056958
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "{{itemId}}"
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Немає photoUrl', () => insomnia.expect(insomnia.response.json()).to.not.have.property('photoUrl'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 400 - без id
+            meta:
+              id: req_5592fe5b25a943438001b3b718a46975
+              created: 1796398071376
+              modified: 1796398071376
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056957
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: includePhoto
+                  value: on
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 400 - id не число
+            meta:
+              id: req_9bde7496541c490e8f259bbe5dac6de8
+              created: 1796398071377
+              modified: 1796398071377
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056956
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: abc
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 400 - includePhoto не on
+            meta:
+              id: req_bf2dfab6801c43b9a12c110346dfb1e8
+              created: 1796398071378
+              modified: 1796398071378
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056955
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "{{itemId}}"
+                  disabled: false
+                - name: includePhoto
+                  value: yes
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 404 - речі немає
+            meta:
+              id: req_101038dcc0ad463da4c2e86e8cd14d41
+              created: 1796398071379
+              modified: 1796398071379
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056954
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "2147483647"
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 413 - тіло більше за 10 КБ
+            meta:
+              id: req_84cc9e19c92640549d379ab3e97344ff
+              created: 1796398071380
+              modified: 1796398071380
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056953
+            method: POST
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "{{itemId}}"
+                  disabled: false
+                - name: note
+                  value: "{{bigText}}"
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              preRequest: insomnia.collectionVariables.set('bigText', 'a'.repeat(11000)); //
+                тіло більше за 10 КБ
+              afterResponse: insomnia.test('413 Payload Too Large', () =>
+                insomnia.response.to.have.status(413));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 415 - JSON замість форми
+            meta:
+              id: req_c927c77899c74ad9a799783e6f9cb55f
+              created: 1796398071382
+              modified: 1796398071382
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056952
+            method: POST
+            body:
+              mimeType: application/json
+              text: '{"id": 1}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('415 Unsupported Media Type', () =>
+                insomnia.response.to.have.status(415));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 200 - QUERY з посиланням на фото
+            meta:
+              id: req_2e1ec6b1d18f43958f6eef48a095f7f8
+              created: 1796398071383
+              modified: 1796398071383
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056951
+            method: QUERY
+            body:
+              mimeType: application/x-www-form-urlencoded
+              params:
+                - name: id
+                  value: "{{itemId}}"
+                  disabled: false
+                - name: includePhoto
+                  value: on
+                  disabled: false
+            headers:
+              - name: Content-Type
+                value: application/x-www-form-urlencoded
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('Той самий результат, що й POST: є photoUrl', () => insomnia.expect(insomnia.response.json()).to.have.property('photoUrl'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 415 - QUERY з JSON
+            meta:
+              id: req_7ef7747caefc496ca9be4ca0f9c75da7
+              created: 1796398071384
+              modified: 1796398071384
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056950
+            method: QUERY
+            body:
+              mimeType: application/json
+              text: '{"id": 1}'
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: insomnia.test('415 Unsupported Media Type', () =>
+                insomnia.response.to.have.status(415));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/search"
+            name: 405 - GET на пошук
+            meta:
+              id: req_63efb6d5665c4c388e36136dadb48bd6
+              created: 1796398071385
+              modified: 1796398071385
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056949
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('405 Method Not Allowed', () => insomnia.response.to.have.status(405));
+                insomnia.test('Allow: POST, QUERY', () => insomnia.expect(insomnia.response.headers.get('Allow')).to.eql('POST, QUERY'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 8. DELETE /items/{id} - видалення
+        meta:
+          id: fld_0049191cc1f448af98227b15cbe9ab4c
+          created: 1796398071386
+          modified: 1796398260604
+          sortKey: -1796398056948
+          description: ""
+        children:
+          - url: "{{baseUrl}}/items/{{itemNoPhotoId}}"
+            name: 204 - річ видалено
+            meta:
+              id: req_a30b4574f16540cc944ea6303acd3790
+              created: 1796398071387
+              modified: 1796398071387
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056947
+            method: DELETE
+            scripts:
+              afterResponse: >-
+                insomnia.test('204 No Content', () =>
+                insomnia.response.to.have.status(204));
+
+                insomnia.test('Тіла немає', () =>
+                insomnia.expect(insomnia.response.text()).to.eql(''));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemNoPhotoId}}"
+            name: 404 - повторне видалення
+            meta:
+              id: req_ca901f885be540c5884cf749185a5b27
+              created: 1796398071388
+              modified: 1796398071388
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056946
+            method: DELETE
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/abc"
+            name: 400 - id не число
+            meta:
+              id: req_1d0cc4a6940b43ffba8eb4a7ad4ed8ca
+              created: 1796398071389
+              modified: 1796398071389
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056944
+            method: DELETE
+            scripts:
+              afterResponse: insomnia.test('400 Bad Request', () =>
+                insomnia.response.to.have.status(400));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/items/{{itemNoPhotoId}}/photo"
+            name: 404 - фото видаленої речі
+            meta:
+              id: req_b4dfe1b45d8d416281c4fe347f476768
+              created: 1796398071389
+              modified: 1796398071389
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056945
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 9. Форми, документація, невідомий шлях
+        meta:
+          id: fld_26fc7ee15e554a1b91868ba7629d47ba
+          created: 1796398071390
+          modified: 1796398262610
+          sortKey: -1796398056943
+          description: ""
+        children:
+          - url: "{{baseUrl}}/forms/registration"
+            name: 200 - форма реєстрації
+            meta:
+              id: req_51b2cd7bad294972abce610a5ba3ebac
+              created: 1796398071391
+              modified: 1796398071391
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056942
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('HTML з формою multipart', () => { insomnia.expect(insomnia.response.headers.get('Content-Type')).to.include('text/html'); insomnia.expect(insomnia.response.text()).to.include('enctype="multipart/form-data"'); });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/forms/search"
+            name: 200 - форма пошуку
+            meta:
+              id: req_cef470f9e98b41048f36d1f5065717da
+              created: 1796398071392
+              modified: 1796398071392
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056941
+            method: GET
+            scripts:
+              afterResponse: |-
+                insomnia.test('200 OK', () => insomnia.response.to.have.status(200));
+                insomnia.test('HTML з формою пошуку', () => insomnia.expect(insomnia.response.text()).to.include('action="/search"'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/forms/registration"
+            name: 405 - POST на сторінку форми
+            meta:
+              id: req_3e4a29b73d804fc9bd7d3d4ea125e2a0
+              created: 1796398071393
+              modified: 1796398071393
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056940
+            method: POST
+            scripts:
+              afterResponse: |-
+                insomnia.test('405 Method Not Allowed', () => insomnia.response.to.have.status(405));
+                insomnia.test('Allow: GET, HEAD', () => insomnia.expect(insomnia.response.headers.get('Allow')).to.eql('GET, HEAD'));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/docs"
+            name: 200 - Swagger UI
+            meta:
+              id: req_eccb5f0ad96e4b718b4c842eb70c84a4
+              created: 1796398071395
+              modified: 1796398071395
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056939
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('200 OK', () =>
+                insomnia.response.to.have.status(200));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{baseUrl}}/inventory"
+            name: 404 - невідомий шлях
+            meta:
+              id: req_1c040fcbb5bd4e20b1e9711af5acc619
+              created: 1796398071396
+              modified: 1796398071396
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056938
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('404 Not Found', () =>
+                insomnia.response.to.have.status(404));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: 10. 500 - база даних зупинена
+        meta:
+          id: fld_7b3f6164fc7441c791bdccede3d49296
+          created: 1796398071397
+          modified: 1796398071397
+          sortKey: -1796398056937
+          description: "Перед запуском: docker compose stop db. Після: docker compose
+            start db."
+        children:
+          - url: "{{baseUrl}}/items"
+            name: 500 - перелік без бази
+            meta:
+              id: req_c91c19c24c7040ed9a523d067a9d808a
+              created: 1796398071398
+              modified: 1796398071398
+              isPrivate: false
+              description: ""
+              sortKey: -1796398056936
+            method: GET
+            scripts:
+              afterResponse: insomnia.test('500 Internal Server Error', () =>
+                insomnia.response.to.have.status(500));
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+    scripts:
+      afterResponse: >-
+        // Для всіх запитів: помилка має вигляд {"error": "..."}
+
+        if (insomnia.response.code >= 400) {
+          insomnia.test('Помилка у форматі {"error": "..."}', () => insomnia.expect(insomnia.response.json().error).to.be.a('string'));
+        }
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_e8f4e4da3d0fec4f33c03e659ac55c41c42a5f8e
+    created: 1796398071634
+    modified: 1796398911993
+environments:
+  name: Variables
+  meta:
+    id: env_fce387235a8e48a4a7fb7ba17a9d3a0a
+    created: 1796398071400
+    modified: 1796398911995
+    isPrivate: false
+  data:
+    baseUrl: http://localhost:8080
+    itemId: ""
+    itemNoPhotoId: 5
+    bigText: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

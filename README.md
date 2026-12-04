@@ -119,3 +119,47 @@ inventory manager
 | 413 | фото більше за 5 МБ; JSON чи форма пошуку більші за 10 КБ |
 | 415 | тіло не в тому форматі, що вказаний для операції; файл не є зображенням JPEG, PNG чи WebP |
 | 500 | помилка на боці сервера, зокрема недоступна база даних |
+
+## Тестування в Postman і Insomnia
+
+Колекція `collection.json` (Postman Collection v2.1) у корені репозиторію; файли для запитів у теці `test-data/`.
+Той самий файл імпортується і в Postman, і в Insomnia. Під час імпорту Insomnia переписує `pm` на `insomnia`
+(`insomnia.test`, `insomnia.response`, `insomnia.collectionVariables`); змінні колекції стають базовим середовищем **Variables**.
+
+Папки 1-9 залежать одна від одної (`itemId`, `itemNoPhotoId` заповнює папка 1), тому їх запускають по черзі.
+Папка 10 перевіряє код 500 і в загальний запуск не входить.
+
+### Postman
+
+1. **Import** → `collection.json`.
+2. **Settings → General → Working directory**: тека цього репозиторію, щоб запити знайшли файли `test-data/...`.
+3. Адреса сервера - змінна колекції `baseUrl` (`http://localhost:8080`); у запитах вона не повторюється.
+4. Запустіть папки 1-9 по черзі (або **Run collection** без папки 10).
+5. Перед папкою 10 виконайте `docker compose stop db`, після неї - `docker compose start db`.
+
+### Insomnia
+
+1. **Import → File** → `collection.json`.
+2. `baseUrl` (`http://localhost:8080`) потрапляє в базове середовище колекції **Variables**.
+   `itemId` і `itemNoPhotoId` записують тести папки 1 (`pm.collectionVariables` → базове середовище).
+3. Після імпорту прикріпіть файли з таблиці нижче (шлях стає абсолютним). У полях форми відносний
+   `test-data/...` оберіть заново, якщо Insomnia його не відкриває. Для «201 - річ з фото» це саме
+   `photo.png`: наступний тест чекає `Content-Type: image/png`. У запитах `PUT /items/{id}/photo`
+   тіло з байтами файлу імпорт не переносить: тип тіла - файл (`application/octet-stream`), файл - з таблиці.
+   Вибір файлу підміняє заголовок `Content-Type` на `application/octet-stream`; поверніть значення з таблиці,
+   інакше сервер відповість 415.
+4. Меню папки → **Run folder** для папок 1-9 по черзі (або **Run collection** і зніміть позначку з папки 10).
+   Метод `QUERY` у папці 7 зберігається.
+5. Папка 10 - як у Postman: перед нею `docker compose stop db`, після - `docker compose start db`.
+
+| Запит | Файл |
+|---|---|
+| 1 / 201 - річ з фото, поле `photo` | `test-data/photo.png` |
+| 1 / 413 - фото більше за 5 МБ, поле `photo` | `test-data/too-large.jpg` |
+| 1 / 415 - файл не є зображенням, поле `photo` | `test-data/not-an-image.png` |
+| 6 / 201 - перше фото речі (`image/jpeg`) | `test-data/photo.jpg` |
+| 6 / 200 - заміна фото (`image/webp`) | `test-data/photo.webp` |
+| 6 / 404 - речі немає (`image/png`) | `test-data/photo.png` |
+| 6 / 413 - фото більше за 5 МБ (`image/jpeg`) | `test-data/too-large.jpg` |
+| 6 / 415 - непідтримуваний Content-Type (`image/gif`) | `test-data/photo.png` |
+| 6 / 415 - вміст не є зображенням (`image/png`) | `test-data/not-an-image.png` |
