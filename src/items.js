@@ -1,8 +1,9 @@
+import path from 'node:path'
 import express from 'express';
 import multer from 'multer';
 import { db } from './db.js';
 import { HttpError, methodNotAllowed } from './errors.js';
-import { MAX_PHOTO_SIZE, detectPhotoType, removePhoto, savePhoto } from './photos.js';
+import { MAX_PHOTO_SIZE, detectPhotoType, photoPath, removePhoto, savePhoto } from './photos.js';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 1000;
@@ -145,6 +146,22 @@ async function getItem(req, res) {
     res.json(toItem(row, req));
 }
 
+// GET /items/{id}/photo
+async function getPhoto(req, res) {
+    const id = parseId(req.params.id);
+    const row = await findItem(id);
+    if (!row.photo_file) {
+      throw new HttpError(404, `У речі ${id} ще немає фото`);
+    }
+    res.set({
+      'Content-Type': row.photo_type,
+      'Content-Disposition': `inline; filename="item-${id}${path.extname(row.photo_file)}"`,
+      'Cache-Control': 'no-cache', // browser won't be confidently wrong
+      'X-Content-Type-Options': 'nosniff', // no vibe-type checking
+    });
+    res.sendFile(photoPath(row.photo_file), { cacheControl: false });
+}
+
 export const itemsRouter = express.Router();
 
 itemsRouter.route('/items')
@@ -154,4 +171,8 @@ itemsRouter.route('/items')
 
 itemsRouter.route('/items/:id')
   .get(getItem)
+  .all(methodNotAllowed('GET, HEAD'));
+
+itemsRouter.route('/items/:id/photo')
+  .get(getPhoto)
   .all(methodNotAllowed('GET, HEAD'));

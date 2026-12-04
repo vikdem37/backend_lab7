@@ -53,3 +53,8 @@ export async function removePhoto(file) {
     }
   }
 }
+
+// resolve path
+export function photoPath(file) {
+  return path.join(photoDir, file);
+}
