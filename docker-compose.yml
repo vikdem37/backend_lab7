@@ -3,10 +3,13 @@ services:
     build: .
     init: true
     env_file: .env
-    command: node main.js --host ${HOST} --port ${PORT} --photo-dir ${PHOTO_DIR}
+    command: npx nodemon -L --inspect=0.0.0.0:9229 main.js --host ${HOST} --port ${PORT} --photo-dir ${PHOTO_DIR}
     ports:
       - "${PORT}:${PORT}"
+      - "127.0.0.1:9229:9229" # nodejs inspector
     volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
       - photo-data:/data
     depends_on:
       db:
