@@ -7,6 +7,8 @@ import { MAX_PHOTO_SIZE, detectPhotoType, removePhoto, savePhoto } from './photo
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 1000;
 
+const MAX_ID = 2**31 - 1; // risking overflow from postgres otherwise
+
 // validation
 
 function requireBodyType(req, types, description) {
@@ -51,6 +53,13 @@ function checkPhoto(data) {
   return type;
 }
 
+function parseId(value) {
+    if (typeof value !== 'string' || !/^[1-9]\d{0,9}$/.test(value) || Number(value) > MAX_ID) {
+      throw new HttpError(400, `Ідентифікатор має бути цілим числом від 1 до ${MAX_ID}`);
+    }
+    return Number(value);
+}  
+
 // item
 function toItem(row, req) {
   return {
@@ -61,6 +70,16 @@ function toItem(row, req) {
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
+}
+
+function itemNotFound(id) {
+    return new HttpError(404, `Річ з ідентифікатором ${id} не знайдено`);
+}
+  
+async function findItem(id) {
+    const row = await db.oneOrNone('SELECT * FROM items WHERE id = $1', [id]);
+    if (!row) throw itemNotFound(id);
+    return row;
 }
 
 // multipart/form-data
@@ -118,7 +137,13 @@ async function createItem(req, res) {
 async function listItems(req, res) {
     const rows = await db.any('SELECT * FROM items ORDER BY id');
     res.json(rows.map((row) => toItem(row, req)));
-}  
+}
+
+// GET /items/{id}
+async function getItem(req, res) {
+    const row = await findItem(parseId(req.params.id));
+    res.json(toItem(row, req));
+}
 
 export const itemsRouter = express.Router();
 
@@ -126,3 +151,7 @@ itemsRouter.route('/items')
   .post(parseRegistrationForm, createItem)
   .get(listItems)
   .all(methodNotAllowed('GET, HEAD, POST'));
+
+itemsRouter.route('/items/:id')
+  .get(getItem)
+  .all(methodNotAllowed('GET, HEAD'));
