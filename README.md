@@ -120,6 +120,15 @@ inventory manager
 | 415 | тіло не в тому форматі, що вказаний для операції; файл не є зображенням JPEG, PNG чи WebP |
 | 500 | помилка на боці сервера, зокрема недоступна база даних |
 
+## Користування
+
+| Адреса | Що там |
+|---|---|
+| `http://localhost:8080/forms/registration` | форма реєстрації речі |
+| `http://localhost:8080/forms/search` | форма пошуку речі за `id` |
+| `http://localhost:8080/docs` | Swagger UI: опис і виконання всіх операцій |
+| `http://localhost:8080/items` | перелік речей у JSON |
+
 ## Тестування в Postman і Insomnia
 
 Колекція `collection.json` (Postman Collection v2.1) у корені репозиторію; файли для запитів у теці `test-data/`.
@@ -163,3 +172,35 @@ inventory manager
 | 6 / 413 - фото більше за 5 МБ (`image/jpeg`) | `test-data/too-large.jpg` |
 | 6 / 415 - непідтримуваний Content-Type (`image/gif`) | `test-data/photo.png` |
 | 6 / 415 - вміст не є зображенням (`image/png`) | `test-data/not-an-image.png` |
+
+## Розробка і відлагодження
+
+- **nodemon** (лише `devDependencies`) запускає сервер у контейнері з опитуванням файлів (`-L`):
+  тека проєкту змонтована в контейнер, тож збереження `main.js`, файлу з `src/` чи `openapi.yml`
+  перезапускає сервер без перезбирання образу. HTML-форми читаються з диску на кожен запит і перезапуску не потребують.
+- Після зміни `package.json` перезберіть образ і оновіть том з модулями: `docker compose up --build --renew-anon-volumes`.
+- **Відлагодження:** сервер працює з `--inspect=0.0.0.0:9229`, порт опубліковано лише для `127.0.0.1`.
+  Відкрийте в Chrome `chrome://inspect` → **Open dedicated DevTools for Node**, у вкладці **Sources**
+  відкрийте файл (Ctrl+P) і поставте точку зупинки. Після перезапуску nodemon DevTools підключаються знову самі.
+- Перевірка специфікації: `npm run lint:api`.
+- SQL у контейнері бази: `docker compose exec db psql -U inventory -d inventory`.
+
+## Структура проєкту
+
+```text
+├── main.js            аргументи командного рядка, тека для фото, база, запуск сервера
+├── src/
+│   ├── app.js         порядок middleware і маршрутів, Swagger UI, форми
+│   ├── items.js       операції з речами, фото і пошуком; таблиця маршрутів
+│   ├── photos.js      перевірка типу фото, запис і видалення файлів
+│   ├── db.js          підключення до PostgreSQL
+│   └── errors.js      HttpError, 404, 405 і обробник помилок
+├── public/            HTML-форми реєстрації та пошуку
+├── db/init.sql        структура бази
+├── openapi.yml       специфікація API (джерело для Swagger UI)
+├── collection.json    колекція Postman
+├── Insomnia.yml       колекція Insomnia
+├── test-data/         файли для запитів Postman і Insomnia
+├── Dockerfile, docker-compose.yml, nodemon.json
+└── .env.example       зразок налаштувань
+```
